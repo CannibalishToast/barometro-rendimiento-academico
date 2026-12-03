@@ -1,11 +1,14 @@
 package co.edu.autonoma.barometro.repository;
 
 import co.edu.autonoma.barometro.model.Materia;
+import co.edu.autonoma.barometro.model.EstadoTutoria;
 import co.edu.autonoma.barometro.model.Nota;
+import co.edu.autonoma.barometro.model.Tutoria;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
 
@@ -52,6 +55,10 @@ import java.util.List;
  *   <li><b>16 Sistemas Operativos</b> (2.9 · 2.9 · 2.9): nota final 2.9, Tormenta.</li>
  * </ul>
  *
+ * <p>Tutorías de ejemplo (SCRUM-77, RF-07): id 1 de Química General (materia 7) en
+ * CONFIRMADA, solicitada el 20/10/2026, e id 2 de Ecuaciones Diferenciales (materia 11)
+ * en REALIZADA, solicitada el 15/09/2026.</p>
+ *
  * <p>Para desactivar la carga (por ejemplo, en pruebas de Backend que necesiten
  * empezar vacías) se usa la propiedad {@code barometro.datos-prueba.habilitados=false}.
  * Si no se define, los datos se cargan.</p>
@@ -65,10 +72,12 @@ public class DatosDePrueba implements CommandLineRunner {
 
     private final MateriaRepository materias;
     private final NotaRepository notas;
+    private final TutoriaRepository tutorias;
 
-    public DatosDePrueba(MateriaRepository materias, NotaRepository notas) {
+    public DatosDePrueba(MateriaRepository materias, NotaRepository notas, TutoriaRepository tutorias) {
         this.materias = materias;
         this.notas = notas;
+        this.tutorias = tutorias;
     }
 
     @Override
@@ -119,6 +128,21 @@ public class DatosDePrueba implements CommandLineRunner {
         nota(bases, 1, "Taller", 4.2, 30.0);
 
         cargarMateriasDeRiesgo();
+        cargarTutorias();
+    }
+
+    /**
+     * Dos tutorías de ejemplo del estudiante fijo en estados distintos (SCRUM-77, RF-07),
+     * con fechas pasadas para que las nuevas solicitudes salgan primero en el historial.
+     * No vienen de una alerta (idAlerta en null).
+     */
+    private void cargarTutorias() {
+        tutorias.guardar(new Tutoria(null, ESTUDIANTE_PRUEBA_ID, 7L, null,
+                "Repasar estequiometría para el corte 3", EstadoTutoria.CONFIRMADA,
+                LocalDateTime.of(2026, 10, 20, 10, 0)));
+        tutorias.guardar(new Tutoria(null, ESTUDIANTE_PRUEBA_ID, 11L, null,
+                "Ejercicios de ecuaciones de primer orden", EstadoTutoria.REALIZADA,
+                LocalDateTime.of(2026, 9, 15, 15, 30)));
     }
 
     /** Una materia por cada caso del documento de la fórmula de riesgo (SCRUM-65, RF-03). */

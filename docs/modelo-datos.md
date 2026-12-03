@@ -2,23 +2,22 @@
 
 Proyecto: Alerta temprana de rendimiento académico (Grupo 5). Entregable de Datos del Sprint 1 (Jira: SCRUM-8), revisado por Backend contra el contrato REST (SCRUM-7 y SCRUM-14).
 
-Estado: borrador inicial. En este sprint los datos viven en memoria (sin base de datos) y se usa un estudiante de prueba fijo, sin autenticación.
+Estado: actualizado en el Sprint 3 con Alerta (SCRUM-71) y Tutoría (SCRUM-77). Los datos siguen en memoria (sin base de datos) y se usa un estudiante de prueba fijo, sin autenticación.
 
 ## Diagrama
 
-![Modelo de datos inicial](modelo-datos.png)
-
-El asterisco (*) marca lo que el modelo ya prevé pero el contrato REST del Sprint 1 todavía no usa (RF-03 a RF-05).
+![Modelo de datos](modelo-datos.png)
 
 ## Entidades
 
 | Entidad | Atributos (PK / FK) | Estados | Relaciones | Restricción / RN |
 |---|---|---|---|---|
-| Usuario | **PK** id_usuario, nombre, rol | ESTUDIANTE, PROFESOR, TUTOR | Como estudiante tiene muchas materias | Cada rol solo accede a lo suyo (RN-04, RNF-02). En el Sprint 1 se usa un estudiante de prueba fijo |
-| Corte | **PK** id_corte, número (1, 2 o 3), fecha_cierre* | — | Tiene muchas notas y alertas* | La fecha de cierre es obligatoria para calcular alertas (CDU-03) |
-| Materia | **PK** id_materia, **FK** id_estudiante, nombre, docente (texto), días, hora_inicio, hora_fin, salón | Información: COMPLETA / INFORMACION_INCOMPLETA (se calcula, RF-04: un corte con notas está completo si sus porcentajes suman 100%; un corte sin notas se ignora; una materia sin ninguna nota es INFORMACION_INCOMPLETA). Riesgo*: DESPEJADO / NUBLADO / TORMENTA | Pertenece a un estudiante; tiene muchas notas y alertas* | Nombre, docente, horario y salón obligatorios (CA-01.2). Si la información está incompleta no se calcula riesgo ni alerta (RN-01, RNF-03) |
+| Usuario | **PK** id_usuario, nombre, rol | ESTUDIANTE, PROFESOR, TUTOR | Como estudiante tiene muchas materias y solicitudes de tutoría | Cada rol solo accede a lo suyo (RN-04, RNF-02). En el Sprint 1 se usa un estudiante de prueba fijo |
+| Corte | **PK** id_corte, número (1, 2 o 3), fecha_cierre | — | Tiene muchas notas y alertas | Pesa 30%, 35% y 35% en la nota final (art. 37). La fecha de cierre sale del calendario académico (art. 42) y se usa para los días de la alerta; en este sprint son fechas fijas del semestre de prueba en repository/CalendarioAcademico (SCRUM-71) |
+| Materia | **PK** id_materia, **FK** id_estudiante, nombre, docente (texto), días, hora_inicio, hora_fin, salón | Información: COMPLETA / INFORMACION_INCOMPLETA (se calcula, RF-04: un corte con notas está completo si sus porcentajes suman 100%; un corte sin notas se ignora; una materia sin ninguna nota es INFORMACION_INCOMPLETA). Riesgo (RF-03): DESPEJADO / NUBLADO / TORMENTA | Pertenece a un estudiante; tiene muchas notas, alertas y solicitudes de tutoría | Nombre, docente, horario y salón obligatorios (CA-01.2). Si la información está incompleta no se calcula riesgo ni alerta (RN-01, RNF-03) |
 | Nota | **PK** id_nota, **FK** id_materia, **FK** id_corte, descripción, valor, porcentaje, fecha_registro | — | Pertenece a una materia y a un corte | Valor entre 0.0 y 5.0 (CA-02.2, CA-02.3). Porcentaje mayor que 0 y hasta 100. Los porcentajes de un corte en una materia suman máximo 100% |
-| Alerta* | **PK** id_alerta, **FK** id_materia, **FK** id_corte, fecha_cálculo, días_para_cierre | — | Pertenece a una materia y a un corte | Guarda fecha y corte (RNF-01) y días para el cierre (RF-05). Solo existe si la información está completa (RN-01). Siempre sale con la opción de asesoría (RN-02) |
+| Alerta | **PK** id, **FK** id_materia, corte (en curso, 1 a 3), nivel_riesgo, nota_necesaria, fecha_generacion, fecha_cierre_corte, dias_para_cierre | nivel_riesgo: NUBLADO / TORMENTA | Pertenece a una materia y a un corte; puede originar solicitudes de tutoría (RN-02) | Se crea al registrar una nota si la materia tiene información completa (RN-01) y queda en Nublado o Tormenta; con Despejado no hay alerta. Máximo una alerta por materia y corte. Guarda la fecha de generación y el corte (CA-05.8, trazabilidad). Sale con 14 días de anticipación antes del cierre del corte en curso; si faltan menos, se genera igual y muestra los días que quedan (CA-05.3). Siempre trae la opción de tutoría (RN-02) y el aviso de fuente no oficial. Implementada en SCRUM-71 (model/Alerta, repository/AlertaRepository) |
+| Tutoría | **PK** id, **FK** id_estudiante, **FK** id_materia, **FK** id_alerta (opcional), motivo, estado, fecha_solicitud | SOLICITADA (inicial), CONFIRMADA, CANCELADA, REALIZADA | La pide un estudiante para una materia; puede nacer de una alerta (RN-02) | Materia y motivo obligatorios (CA-06.3); si falta algo no se guarda nada (CA-06.5). Si viene de una alerta, la alerta debe ser de la misma materia. Nace en SOLICITADA; los demás estados los asigna el tutor cuando exista su rol. El historial se consulta de la más reciente a la más antigua y se puede filtrar por estado (RF-07). Implementada en SCRUM-77 (model/Tutoria, model/EstadoTutoria, repository/TutoriaRepository) |
 
 ## Supuestos y decisiones
 
@@ -32,7 +31,8 @@ El asterisco (*) marca lo que el modelo ya prevé pero el contrato REST del Spri
   2. Un corte sin notas se ignora (por ejemplo, una materia con los cortes 1 y 2 al 100% y el corte 3 sin notas es COMPLETA).
   3. Una materia sin ninguna nota es INFORMACION_INCOMPLETA.
   Los datos de prueba (SCRUM-38) cubren los tres casos: materia 1 sin notas (incompleta), materia 2 con el corte 2 al 60% (incompleta) y materia 4 con los tres cortes al 100% (completa).
-- **Alcance:** las solicitudes de tutoría (RF-06 y RF-07) y la evolución del promedio (RF-08) no están en este modelo inicial.
+- **Alcance:** la evolución del promedio (RF-08) no tiene entidad propia: se calcula a partir de las notas de cada corte, con la misma regla de RF-03.
+- **Tutorías de ejemplo (SCRUM-77):** el estudiante fijo tiene dos tutorías precargadas: id 1 de Química General (materia 7) en CONFIRMADA, solicitada el 20/10/2026, e id 2 de Ecuaciones Diferenciales (materia 11) en REALIZADA, solicitada el 15/09/2026. Ninguna viene de una alerta.
 
 ## Regla de cálculo del riesgo (RF-03, SCRUM-65)
 
