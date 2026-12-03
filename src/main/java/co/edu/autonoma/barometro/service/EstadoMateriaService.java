@@ -100,9 +100,14 @@ public class EstadoMateriaService {
     private Map<Integer, Double> notaDeCadaCorte(Map<Integer, List<Nota>> notasPorCorte) {
         return notasPorCorte.entrySet().stream().collect(Collectors.toMap(
                 Map.Entry::getKey,
-                grupo -> grupo.getValue().stream()
-                        .mapToDouble(nota -> nota.getValor() * nota.getPorcentaje() / 100)
-                        .sum()));
+                grupo -> notaDelCorte(grupo.getValue())));
+    }
+
+    // También la usa EvolucionService (RF-08), para que la nota del corte sea siempre la misma
+    static double notaDelCorte(List<Nota> notas) {
+        return notas.stream()
+                .mapToDouble(nota -> nota.getValor() * nota.getPorcentaje() / 100)
+                .sum();
     }
 
     private void verificarAcceso(Long materiaId, String mensajeSinPermiso) {
