@@ -55,6 +55,11 @@ public final class CalculadoraRiesgo {
                 porcentajeRestante, conDecimales(Math.max(notaNecesaria, 0), 2));
     }
 
+    /** Peso del corte en la materia: 30, 35 o 35 (art. 37). */
+    public static double pesoDe(int corte) {
+        return PESO_DE_CADA_CORTE.get(corte);
+    }
+
     /** Clasifica la nota necesaria con los umbrales 3.5 y 4.5, ambos incluidos. */
     public static String clasificar(double notaNecesaria) {
         if (notaNecesaria <= DESPEJADO_HASTA + TOLERANCIA) {

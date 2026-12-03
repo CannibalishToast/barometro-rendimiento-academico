@@ -1,7 +1,9 @@
 package co.edu.autonoma.barometro.repository;
 
+import co.edu.autonoma.barometro.model.EstadoTutoria;
 import co.edu.autonoma.barometro.model.Materia;
 import co.edu.autonoma.barometro.model.Nota;
+import co.edu.autonoma.barometro.model.Tutoria;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -11,18 +13,20 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Pruebas de los datos precargados (SCRUM-38 y SCRUM-65). */
+/** Pruebas de los datos precargados (SCRUM-38, SCRUM-65 y SCRUM-77). */
 class DatosDePruebaTest {
 
     private MateriaRepository materias;
     private NotaRepository notas;
+    private TutoriaRepository tutorias;
     private DatosDePrueba datos;
 
     @BeforeEach
     void preparar() {
         materias = new MateriaRepository();
         notas = new NotaRepository();
-        datos = new DatosDePrueba(materias, notas);
+        tutorias = new TutoriaRepository();
+        datos = new DatosDePrueba(materias, notas, tutorias);
         datos.cargar();
     }
 
@@ -116,5 +120,24 @@ class DatosDePruebaTest {
         return notas.listarPorMateriaAgrupadasPorCorte(idMateria).values().stream()
                 .map(notasDelCorte -> notasDelCorte.get(0).getValor())
                 .toList();
+    }
+
+    @Test
+    void cargaDosTutoriasDelEstudianteFijoEnEstadosDistintos() {
+        List<Tutoria> historial = tutorias.listarPorEstudiante(DatosDePrueba.ESTUDIANTE_PRUEBA_ID);
+
+        assertEquals(2, historial.size());
+        assertEquals(EstadoTutoria.CONFIRMADA, historial.get(0).getEstado());
+        assertEquals(7L, historial.get(0).getIdMateria());
+        assertEquals(EstadoTutoria.REALIZADA, historial.get(1).getEstado());
+        assertEquals(11L, historial.get(1).getIdMateria());
+        assertTrue(historial.stream().allMatch(t -> t.getIdAlerta() == null));
+    }
+
+    @Test
+    void cargarDosVecesNoDuplicaLasTutorias() {
+        datos.cargar();
+
+        assertEquals(2, tutorias.listarPorEstudiante(DatosDePrueba.ESTUDIANTE_PRUEBA_ID).size());
     }
 }
