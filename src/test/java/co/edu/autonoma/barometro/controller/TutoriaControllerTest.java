@@ -5,6 +5,7 @@ import co.edu.autonoma.barometro.dto.TutoriaResponse;
 import co.edu.autonoma.barometro.exception.RecursoNoEncontradoException;
 import co.edu.autonoma.barometro.exception.ReglaDeNegocioException;
 import co.edu.autonoma.barometro.exception.SinPermisoException;
+import co.edu.autonoma.barometro.model.EstadoTutoria;
 import co.edu.autonoma.barometro.service.TutoriaService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,10 +16,12 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -98,5 +101,48 @@ class TutoriaControllerTest {
         enviar(VALIDA)
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.error").value("La materia no existe."));
+    }
+
+    @Test
+    void historialResponde200ConElFormatoDelContrato() throws Exception {
+        when(tutoriaService.listar(null)).thenReturn(List.of(new TutoriaResponse(1L, 2L, "Álgebra Lineal",
+                null, "Repasar matrices", "CONFIRMADA", LocalDateTime.of(2026, 11, 10, 10, 0))));
+
+        mockMvc.perform(get("/api/tutorias"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(1))
+                .andExpect(jsonPath("$[0].materia").value("Álgebra Lineal"))
+                .andExpect(jsonPath("$[0].alertaId").isEmpty())
+                .andExpect(jsonPath("$[0].estado").value("CONFIRMADA"))
+                .andExpect(jsonPath("$[0].fechaSolicitud").value("2026-11-10T10:00:00"));
+    }
+
+    @Test
+    void historialConFiltroSoloPideEseEstado() throws Exception {
+        when(tutoriaService.listar(EstadoTutoria.REALIZADA)).thenReturn(List.of(new TutoriaResponse(3L, 2L,
+                "Álgebra Lineal", null, "Repasar", "REALIZADA", LocalDateTime.of(2026, 10, 1, 10, 0))));
+
+        mockMvc.perform(get("/api/tutorias").param("estado", "REALIZADA"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(3))
+                .andExpect(jsonPath("$[0].estado").value("REALIZADA"));
+    }
+
+    @Test
+    void sinSolicitudesRespondeListaVaciaYNoUnError() throws Exception {
+        when(tutoriaService.listar(null)).thenReturn(List.of());
+
+        mockMvc.perform(get("/api/tutorias"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$").isEmpty());
+    }
+
+    @Test
+    void estadoQueNoExisteResponde400() throws Exception {
+        mockMvc.perform(get("/api/tutorias").param("estado", "OTRO"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("El valor de 'estado' no es válido."));
+        verifyNoInteractions(tutoriaService);
     }
 }
