@@ -6,8 +6,10 @@ import co.edu.autonoma.barometro.exception.RecursoNoEncontradoException;
 import co.edu.autonoma.barometro.exception.ReglaDeNegocioException;
 import co.edu.autonoma.barometro.exception.SinPermisoException;
 import co.edu.autonoma.barometro.model.Alerta;
+import co.edu.autonoma.barometro.model.EstadoTutoria;
 import co.edu.autonoma.barometro.model.Materia;
 import co.edu.autonoma.barometro.model.NivelRiesgo;
+import co.edu.autonoma.barometro.model.Tutoria;
 import co.edu.autonoma.barometro.repository.AlertaRepository;
 import co.edu.autonoma.barometro.repository.MateriaRepository;
 import co.edu.autonoma.barometro.repository.TutoriaRepository;
@@ -110,5 +112,47 @@ class TutoriaServiceTest {
 
         assertEquals("Solo el estudiante dueño de la materia puede solicitar tutorías.", error.getMessage());
         verificarQueNoSeGuardoNada();
+    }
+
+    // Guarda una tutoría ya existente, sin pasar por el POST
+    private void tutoria(Long idEstudiante, Long idMateria, String motivo, EstadoTutoria estado, int dia) {
+        tutoriaRepository.guardar(new Tutoria(null, idEstudiante, idMateria, null, motivo, estado,
+                LocalDateTime.of(2026, 10, dia, 10, 0)));
+    }
+
+    @Test
+    void historialTraeTodasDeLaMasRecienteALaMasAntigua() {
+        tutoria(1L, materiaId, "Vieja", EstadoTutoria.REALIZADA, 1);
+        tutoria(1L, otraMateriaId, "Nueva", EstadoTutoria.CONFIRMADA, 20);
+
+        List<TutoriaResponse> historial = service.listar(null);
+
+        assertEquals(List.of("Nueva", "Vieja"), historial.stream().map(TutoriaResponse::motivo).toList());
+        assertEquals("Cálculo", historial.get(0).materia());
+        assertEquals("CONFIRMADA", historial.get(0).estado());
+    }
+
+    @Test
+    void historialSeFiltraPorEstado() {
+        tutoria(1L, materiaId, "Vieja", EstadoTutoria.REALIZADA, 1);
+        tutoria(1L, otraMateriaId, "Nueva", EstadoTutoria.CONFIRMADA, 20);
+
+        List<TutoriaResponse> historial = service.listar(EstadoTutoria.REALIZADA);
+
+        assertEquals(List.of("Vieja"), historial.stream().map(TutoriaResponse::motivo).toList());
+    }
+
+    @Test
+    void laTutoriaSolicitadaApareceEnElHistorial() {
+        TutoriaResponse solicitada = service.solicitar(new TutoriaRequest(materiaId, alertaId, "Repasar matrices"));
+
+        assertEquals(List.of(solicitada), service.listar(null));
+    }
+
+    @Test
+    void historialNoTraeTutoriasDeOtroEstudiante() {
+        tutoria(2L, materiaAjenaId, "Ajena", EstadoTutoria.SOLICITADA, 5);
+
+        assertTrue(service.listar(null).isEmpty());
     }
 }

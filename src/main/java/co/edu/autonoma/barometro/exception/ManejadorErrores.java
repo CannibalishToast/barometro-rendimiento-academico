@@ -8,6 +8,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 /**
  * Convierte los errores en respuestas del contrato: 400 con el dato que falla o la
@@ -31,6 +32,13 @@ public class ManejadorErrores {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ErrorResponse cuerpoIlegible(HttpMessageNotReadableException ex) {
         return new ErrorResponse("El formato de los datos enviados no es válido.");
+    }
+
+    // Un dato de la dirección que no se puede leer, por ejemplo ?estado=OTRO (RF-07)
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErrorResponse parametroInvalido(MethodArgumentTypeMismatchException ex) {
+        return new ErrorResponse("El valor de '" + ex.getName() + "' no es válido.");
     }
 
     @ExceptionHandler(RecursoNoEncontradoException.class)

@@ -15,9 +15,13 @@ import org.springframework.stereotype.Service;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
- * Solicitud de tutorías (RF-06), directamente para una materia o desde una alerta (RN-02).
+ * Solicitud de tutorías (RF-06), directamente para una materia o desde una alerta (RN-02),
+ * y consulta de su historial (RF-07).
  *
  * <p>Toda solicitud nace en SOLICITADA, nunca confirmada: los demás estados los asigna el
  * tutor cuando exista su rol. Si algo no es válido, no se guarda nada (CA-06.3, CA-06.5).
@@ -47,6 +51,21 @@ public class TutoriaService {
         Tutoria tutoria = new Tutoria(null, ESTUDIANTE_PRUEBA_ID, materia.getId(), request.alertaId(),
                 request.motivo().strip(), EstadoTutoria.SOLICITADA, LocalDateTime.now(reloj));
         return aRespuesta(tutoriaRepository.guardar(tutoria), materia.getNombre());
+    }
+
+    /**
+     * Historial de tutorías del estudiante, de la más reciente a la más antigua (RF-07).
+     * Sin solicitudes la lista va vacía, no es un error (CA-07.4).
+     *
+     * @param estado solo las de ese estado; null trae todas
+     */
+    public List<TutoriaResponse> listar(EstadoTutoria estado) {
+        Map<Long, String> nombres = materiaRepository.listarPorEstudiante(ESTUDIANTE_PRUEBA_ID).stream()
+                .collect(Collectors.toMap(Materia::getId, Materia::getNombre));
+
+        return tutoriaRepository.listarPorEstudianteYEstado(ESTUDIANTE_PRUEBA_ID, estado).stream()
+                .map(tutoria -> aRespuesta(tutoria, nombres.get(tutoria.getIdMateria())))
+                .toList();
     }
 
     private Materia materiaDelEstudiante(Long materiaId) {
