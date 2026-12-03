@@ -102,6 +102,20 @@ Las materias precargadas no tienen alertas porque sus notas no se registran por 
 
 No se pueden producir por la API: una segunda alerta para la misma materia y el mismo corte (cualquier nota adicional en un corte completo se rechaza por pasar del 100%, y una nota en el corte en curso deja la materia incompleta). La regla de máximo una alerta por materia y corte la cubren las pruebas de AlertaRepository (SCRUM-71) y de AlertaService (SCRUM-70).
 
+## RF-06: Solicitar tutorías
+
+Contrato: POST /api/tutorias con materiaId (obligatorio), alertaId (opcional; la alerta debe ser de la misma materia, RN-02) y motivo (obligatorio). La tutoría nace en SOLICITADA. Los casos de no modificación consultan GET /api/tutorias antes y después de cada rechazo.
+
+| Caso | CA | Tipo | Dado / Cuando | Resultado esperado | Evidencia |
+|---|---|---|---|---|---|
+| CP-54 | CA-06.1, 06.2, 06.4 | Éxito | Materia 7 (Química General), sin alerta, con motivo / POST /api/tutorias | 201; id; materiaId 7 y materia "Química General"; estado SOLICITADA; alertaId null; motivo y fechaSolicitud | Respuesta |
+| CP-55 | RN-02, CA-06.1, 06.4 | Desde alerta | Materia y alerta de CP-48/CP-49 / POST /api/tutorias | 201; alertaId igual al de la alerta; estado SOLICITADA | Respuesta |
+| CP-56 | CA-06.3, 06.5 | Dato faltante | Sin motivo / POST | 400 "Falta el motivo de la tutoría."; el historial no cambia | Respuesta + GET antes/después |
+| CP-57 | CA-06.3, 06.5 | Dato faltante | Motivo con solo espacios / POST | 400 "Falta el motivo de la tutoría."; el historial no cambia | Respuesta + GET antes/después |
+| CP-58 | CA-06.3, 06.5 | Dato faltante | Sin materiaId / POST | 400 "Falta la materia de la tutoría."; el historial no cambia | Respuesta + GET antes/después |
+| CP-59 | RN-02, CA-06.5 | Rechazo | Materia 7 con la alerta de CP-48, que es de otra materia / POST | 400 "La alerta no corresponde a esa materia."; el historial no cambia | Respuesta + GET antes/después |
+| CP-60 | CA-06.5 | Materia inexistente | materiaId 9999 / POST | 404 "La materia no existe."; el historial no cambia | Respuesta + GET antes/después |
+
 ## Casos diferidos
 
 Todavía no tienen contrato o requieren autenticación.
@@ -115,7 +129,7 @@ CP-D1 y CP-D2 se activaron con el contrato de RF-04 y ahora son CP-15 y CP-16. C
 
 ## Ejecución automatizada
 
-Los casos de RF-01 a RF-05 están en la colección de Postman `docs/pruebas/barometro-matriz.postman_collection.json`. Se corre en orden (RF-01, RF-02, RF-03, RF-04 y RF-05) con el servicio recién iniciado, porque usa los datos de prueba de SCRUM-38 y SCRUM-65 (materias 1 a 16). RF-03 va antes de RF-04 porque CP-18 completa la materia 2, que CP-43 necesita incompleta. Los mensajes de CP-08 salen de `openapi.yaml`, y los de CP-21 a CP-23 de las validaciones de Backend (SCRUM-41).
+Los casos de RF-01 a RF-06 están en la colección de Postman `docs/pruebas/barometro-matriz.postman_collection.json`. Se corre en orden (RF-01 a RF-06) con el servicio recién iniciado, porque usa los datos de prueba de SCRUM-38 y SCRUM-65 (materias 1 a 16). RF-03 va antes de RF-04 porque CP-18 completa la materia 2, que CP-43 necesita incompleta. Los mensajes de CP-08 salen de `openapi.yaml`, y los de CP-21 a CP-23 de las validaciones de Backend (SCRUM-41). RF-06 usa la alerta que crea RF-05.
 
 ## Decisiones cerradas
 
