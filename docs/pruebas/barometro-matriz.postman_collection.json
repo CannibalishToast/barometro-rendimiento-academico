@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "17590575-f9cf-43b1-a67d-4ce12f45e763",
     "name": "Barómetro – Matriz de pruebas (SCRUM-9)",
-    "description": "Casos de la matriz de pruebas (docs/matriz-pruebas.md) contra la API. Correr en orden con el servicio recién iniciado (datos de prueba de SCRUM-38 y SCRUM-65). Orden: RF-01, RF-02, RF-03, RF-04, RF-05, RF-06 y RF-07. RF-03 usa las materias 6 a 16 de SCRUM-65.",
+    "description": "Casos de la matriz de pruebas (docs/matriz-pruebas.md) contra la API. Correr en orden con el servicio recién iniciado (datos de prueba de SCRUM-38 y SCRUM-65). Orden: RF-01, RF-02, RF-03, RF-04, RF-05, RF-06, RF-07 y RF-08. RF-03 usa las materias 6 a 16 de SCRUM-65.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -3085,6 +3085,272 @@
                   "  pm.test(\"Cada tutoría es de una materia del estudiante\", () =>",
                   "    lista.forEach(t => pm.expect(propias).to.include(t.materiaId)));",
                   "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "RF-08 Evolución",
+      "item": [
+        {
+          "name": "CP-67 Evolución: Física Mecánica (materia 6)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/materias/6/evolucion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "materias",
+                "6",
+                "evolucion"
+              ]
+            },
+            "description": "CA-08.1, 08.2, 08.3. Corte 2: (3.0 × 30 + 2.5 × 35) / 65 = 2.7308 → 2.73."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const e = pm.response.json();",
+                  "pm.test(\"Identifica la materia\", () => { pm.expect(e.materiaId).to.eql(6); pm.expect(e.materia).to.eql(\"Física Mecánica\"); });",
+                  "pm.test(\"Trae 2 cortes completos, en orden\", () => pm.expect(e.cortes.map(x => x.corte)).to.eql([1, 2]));",
+                  "pm.test(\"Corte 1: peso 30, nota 3.0, promedio hasta aquí 3.0\", () => { const x = e.cortes[0]; pm.expect(x.peso).to.eql(30); pm.expect(x.nota).to.be.closeTo(3.0, 0.0001); pm.expect(x.promedioHastaAqui).to.be.closeTo(3.0, 0.0001); });",
+                  "pm.test(\"Corte 2: peso 35, nota 2.5, promedio hasta aquí 2.73\", () => { const x = e.cortes[1]; pm.expect(x.peso).to.eql(35); pm.expect(x.nota).to.be.closeTo(2.5, 0.0001); pm.expect(x.promedioHastaAqui).to.be.closeTo(2.73, 0.0001); });",
+                  "pm.test(\"Incluye el aviso de intraUAM\", () => pm.expect(e.aviso).to.eql(\"Este sistema no es la fuente oficial de notas. Verifica en intraUAM.\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CP-68 Evolución: Contabilidad (materia 14)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/materias/14/evolucion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "materias",
+                "14",
+                "evolucion"
+              ]
+            },
+            "description": "CA-08.3. El promedio no se aproxima a un decimal (art. 39, parágrafo 1): queda 2.95, no 3.0."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const e = pm.response.json();",
+                  "pm.test(\"Identifica la materia\", () => { pm.expect(e.materiaId).to.eql(14); pm.expect(e.materia).to.eql(\"Contabilidad\"); });",
+                  "pm.test(\"Trae 3 cortes completos, en orden\", () => pm.expect(e.cortes.map(x => x.corte)).to.eql([1, 2, 3]));",
+                  "pm.test(\"Corte 1: peso 30, nota 2.6, promedio hasta aquí 2.6\", () => { const x = e.cortes[0]; pm.expect(x.peso).to.eql(30); pm.expect(x.nota).to.be.closeTo(2.6, 0.0001); pm.expect(x.promedioHastaAqui).to.be.closeTo(2.6, 0.0001); });",
+                  "pm.test(\"Corte 2: peso 35, nota 3.1, promedio hasta aquí 2.87\", () => { const x = e.cortes[1]; pm.expect(x.peso).to.eql(35); pm.expect(x.nota).to.be.closeTo(3.1, 0.0001); pm.expect(x.promedioHastaAqui).to.be.closeTo(2.87, 0.0001); });",
+                  "pm.test(\"Corte 3: peso 35, nota 3.1, promedio hasta aquí 2.95\", () => { const x = e.cortes[2]; pm.expect(x.peso).to.eql(35); pm.expect(x.nota).to.be.closeTo(3.1, 0.0001); pm.expect(x.promedioHastaAqui).to.be.closeTo(2.95, 0.0001); });",
+                  "pm.test(\"Incluye el aviso de intraUAM\", () => pm.expect(e.aviso).to.eql(\"Este sistema no es la fuente oficial de notas. Verifica en intraUAM.\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CP-69 Evolución: Ética (materia 13)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/materias/13/evolucion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "materias",
+                "13",
+                "evolucion"
+              ]
+            },
+            "description": "CA-08.3. Promedio constante 3.0 en los tres cortes."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const e = pm.response.json();",
+                  "pm.test(\"Identifica la materia\", () => { pm.expect(e.materiaId).to.eql(13); pm.expect(e.materia).to.eql(\"Ética\"); });",
+                  "pm.test(\"Trae 3 cortes completos, en orden\", () => pm.expect(e.cortes.map(x => x.corte)).to.eql([1, 2, 3]));",
+                  "pm.test(\"Corte 1: peso 30, nota 3.0, promedio hasta aquí 3.0\", () => { const x = e.cortes[0]; pm.expect(x.peso).to.eql(30); pm.expect(x.nota).to.be.closeTo(3.0, 0.0001); pm.expect(x.promedioHastaAqui).to.be.closeTo(3.0, 0.0001); });",
+                  "pm.test(\"Corte 2: peso 35, nota 3.0, promedio hasta aquí 3.0\", () => { const x = e.cortes[1]; pm.expect(x.peso).to.eql(35); pm.expect(x.nota).to.be.closeTo(3.0, 0.0001); pm.expect(x.promedioHastaAqui).to.be.closeTo(3.0, 0.0001); });",
+                  "pm.test(\"Corte 3: peso 35, nota 3.0, promedio hasta aquí 3.0\", () => { const x = e.cortes[2]; pm.expect(x.peso).to.eql(35); pm.expect(x.nota).to.be.closeTo(3.0, 0.0001); pm.expect(x.promedioHastaAqui).to.be.closeTo(3.0, 0.0001); });",
+                  "pm.test(\"Incluye el aviso de intraUAM\", () => pm.expect(e.aviso).to.eql(\"Este sistema no es la fuente oficial de notas. Verifica en intraUAM.\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CP-70 (paso 1) Corte 2 a medias en la materia de CP-50",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/materias/{{materiaNublado}}/notas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "materias",
+                "{{materiaNublado}}",
+                "notas"
+              ]
+            },
+            "description": "Prepara CP-70: agrega una nota de 40% al corte 2 de la materia de CP-50 (corte 1 completo en 1.0).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"corte\": 2,\n  \"descripcion\": \"Parcial 2\",\n  \"valor\": 4.0,\n  \"porcentaje\": 40\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CP-70 (paso 2) El corte incompleto no entra en la evolución",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/materias/{{materiaNublado}}/evolucion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "materias",
+                "{{materiaNublado}}",
+                "evolucion"
+              ]
+            },
+            "description": "CA-08.4. Solo aparece el corte 1; el corte 2 al 40% no entra ni cambia el promedio."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const e = pm.response.json();",
+                  "pm.test(\"Solo el corte 1\", () => pm.expect(e.cortes.map(x => x.corte)).to.eql([1]));",
+                  "pm.test(\"Corte 1: nota 1.0 y promedio 1.0 (no lo distorsiona el corte 2)\", () => {",
+                  "  pm.expect(e.cortes[0].nota).to.be.closeTo(1.0, 0.0001);",
+                  "  pm.expect(e.cortes[0].promedioHastaAqui).to.be.closeTo(1.0, 0.0001);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CP-71 Materia sin notas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/materias/1/evolucion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "materias",
+                "1",
+                "evolucion"
+              ]
+            },
+            "description": "CA-08.4. Sin cortes completos la lista viene vacía, sin inventar valores."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const e = pm.response.json();",
+                  "pm.test(\"Lista de cortes vacía\", () => pm.expect(e.cortes).to.eql([]));",
+                  "pm.test(\"Incluye el aviso de intraUAM\", () => pm.expect(e.aviso).to.eql(\"Este sistema no es la fuente oficial de notas. Verifica en intraUAM.\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CP-72 Materia inexistente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/materias/9999/evolucion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "materias",
+                "9999",
+                "evolucion"
+              ]
+            },
+            "description": "RF-08."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Mensaje: La materia no existe.\", () => pm.expect(pm.response.json().error).to.eql(\"La materia no existe.\"));"
                 ]
               }
             }
