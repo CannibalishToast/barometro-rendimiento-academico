@@ -116,6 +116,34 @@ Contrato: POST /api/tutorias con materiaId (obligatorio), alertaId (opcional; la
 | CP-59 | RN-02, CA-06.5 | Rechazo | Materia 7 con la alerta de CP-48, que es de otra materia / POST | 400 "La alerta no corresponde a esa materia."; el historial no cambia | Respuesta + GET antes/después |
 | CP-60 | CA-06.5 | Materia inexistente | materiaId 9999 / POST | 404 "La materia no existe."; el historial no cambia | Respuesta + GET antes/después |
 
+## RF-07: Consultar historial y estado de tutorías
+
+Contrato: GET /api/tutorias, de la más reciente a la más antigua, con filtro opcional ?estado=. Datos usados: las dos tutorías de RF-06 (CP-54 y CP-55) y las dos precargadas de SCRUM-77 (CONFIRMADA de la materia 7, del 20/10/2026, y REALIZADA de la materia 11, del 15/09/2026).
+
+| Caso | CA | Tipo | Dado / Cuando | Resultado esperado | Evidencia |
+|---|---|---|---|---|---|
+| CP-61 | CA-07.1, 07.2 | Historial | Después de RF-06 / GET /api/tutorias | 200; primero CP-55 y luego CP-54; las precargadas al final (CONFIRMADA y REALIZADA); fechas en orden descendente; cada una con materia, motivo, estado y fechaSolicitud | Respuesta |
+| CP-62 | CA-07.2 | Filtro | ?estado=SOLICITADA | 200; solo SOLICITADA (al menos las dos de RF-06) | Respuesta |
+| CP-63 | CA-07.2 | Filtro | ?estado=CONFIRMADA | 200; una sola, de Química General | Respuesta |
+| CP-64 | CA-07.2 | Filtro | ?estado=REALIZADA | 200; una sola, de Ecuaciones Diferenciales | Respuesta |
+| CP-65 | CA-07.4 | Sin resultados | ?estado=CANCELADA | 200 con lista vacía, no un error | Respuesta |
+| CP-66 | CA-07.3, RN-04, RNF-02 | Privacidad | GET /api/tutorias y GET /api/materias | Todas las tutorías son de materias del estudiante de prueba | Respuesta + GET |
+
+## RF-08: Evolución del promedio por corte
+
+Contrato: GET /api/materias/{materiaId}/evolucion. Solo entran los cortes completos (RF-04). Para cada corte: su peso (30, 35 o 35, art. 37), su nota redondeada a un decimal (art. 39) y el promedio ponderado de los cortes completos hasta ese corte, con 2 decimales y sin aproximarlo a un decimal (art. 39, parágrafo 1): promedio = Σ (nota × peso) / Σ peso de los cortes que ya entraron.
+
+| Caso | CA | Tipo | Dado / Cuando | Resultado esperado | Evidencia |
+|---|---|---|---|---|---|
+| CP-67 | CA-08.1, 08.2, 08.3 | Éxito | Materia 6 (Física Mecánica), cortes 3.0 · 2.5 / GET evolución | 200; corte 1: peso 30, nota 3.0, promedio 3.0; corte 2: peso 35, nota 2.5, promedio 2.73 ((3.0 × 30 + 2.5 × 35) / 65) | Respuesta |
+| CP-68 | CA-08.3 | Sin aproximar | Materia 14 (Contabilidad), cortes 2.6 · 3.1 · 3.1 | Promedios 2.6, 2.87 y 2.95 (no se aproxima a 3.0) | Respuesta |
+| CP-69 | CA-08.3 | Constante | Materia 13 (Ética), cortes 3.0 · 3.0 · 3.0 | Promedios 3.0, 3.0 y 3.0 | Respuesta |
+| CP-70 | CA-08.4 | Corte incompleto | Materia de CP-50 (corte 1 = 1.0) con una nota de 40% en el corte 2 / GET evolución | Solo el corte 1, con nota y promedio 1.0; el corte 2 no entra ni cambia el promedio | Respuesta |
+| CP-71 | CA-08.4 | Sin notas | Materia 1 / GET evolución | 200 con la lista de cortes vacía | Respuesta |
+| CP-72 | RF-08 | Materia inexistente | materiaId 9999 / GET evolución | 404 "La materia no existe." | Respuesta |
+
+Todas las respuestas traen el aviso de fuente no oficial. Los valores esperados están calculados a mano con las fórmulas del documento y del contrato, sin inventar fórmulas (CA-08.5).
+
 ## Casos diferidos
 
 Todavía no tienen contrato o requieren autenticación.
@@ -129,7 +157,7 @@ CP-D1 y CP-D2 se activaron con el contrato de RF-04 y ahora son CP-15 y CP-16. C
 
 ## Ejecución automatizada
 
-Los casos de RF-01 a RF-06 están en la colección de Postman `docs/pruebas/barometro-matriz.postman_collection.json`. Se corre en orden (RF-01 a RF-06) con el servicio recién iniciado, porque usa los datos de prueba de SCRUM-38 y SCRUM-65 (materias 1 a 16). RF-03 va antes de RF-04 porque CP-18 completa la materia 2, que CP-43 necesita incompleta. Los mensajes de CP-08 salen de `openapi.yaml`, y los de CP-21 a CP-23 de las validaciones de Backend (SCRUM-41). RF-06 usa la alerta que crea RF-05.
+Los casos de RF-01 a RF-08 están en la colección de Postman `docs/pruebas/barometro-matriz.postman_collection.json`. Se corre en orden (RF-01 a RF-08) con el servicio recién iniciado, porque usa los datos de prueba de SCRUM-38 y SCRUM-65 (materias 1 a 16). RF-03 va antes de RF-04 porque CP-18 completa la materia 2, que CP-43 necesita incompleta. Los mensajes de CP-08 salen de `openapi.yaml`, y los de CP-21 a CP-23 de las validaciones de Backend (SCRUM-41). RF-06 usa la alerta que crea RF-05, y RF-07 usa las tutorías que crea RF-06. RF-08 usa la materia que crea CP-50 (RF-05).
 
 ## Decisiones cerradas
 
