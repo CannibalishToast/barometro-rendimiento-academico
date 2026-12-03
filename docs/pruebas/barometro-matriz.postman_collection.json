@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "17590575-f9cf-43b1-a67d-4ce12f45e763",
     "name": "Barómetro – Matriz de pruebas (SCRUM-9)",
-    "description": "Casos de la matriz de pruebas (docs/matriz-pruebas.md) contra la API. Correr en orden con el servicio recién iniciado (datos de prueba de SCRUM-38 y SCRUM-65). Orden: RF-01, RF-02, RF-03, RF-04, RF-05 y RF-06. RF-03 usa las materias 6 a 16 de SCRUM-65.",
+    "description": "Casos de la matriz de pruebas (docs/matriz-pruebas.md) contra la API. Correr en orden con el servicio recién iniciado (datos de prueba de SCRUM-38 y SCRUM-65). Orden: RF-01, RF-02, RF-03, RF-04, RF-05, RF-06 y RF-07. RF-03 usa las materias 6 a 16 de SCRUM-65.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -2830,6 +2830,260 @@
                   "pm.sendRequest(pm.variables.get(\"baseUrl\") + \"/api/tutorias\", (err, res) => {",
                   "  pm.test(\"No modificación: el historial de tutorías quedó igual\", () =>",
                   "    pm.expect(res.json().length).to.eql(Number(pm.collectionVariables.get(\"antes\"))));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "RF-07 Historial",
+      "item": [
+        {
+          "name": "CP-61 Historial de tutorías",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tutorias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tutorias"
+              ]
+            },
+            "description": "CA-07.1, CA-07.2. Las dos de RF-06 y las dos precargadas (SCRUM-77), de la más reciente a la más antigua."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const lista = pm.response.json();",
+                  "const ids = lista.map(t => t.id);",
+                  "pm.test(\"Incluye las solicitudes de CP-54 y CP-55\", () => {",
+                  "  pm.expect(ids).to.include(Number(pm.collectionVariables.get(\"tutoriaDirecta\")));",
+                  "  pm.expect(ids).to.include(Number(pm.collectionVariables.get(\"tutoriaDesdeAlerta\")));",
+                  "});",
+                  "pm.test(\"La más reciente primero: CP-55, luego CP-54\", () => {",
+                  "  pm.expect(lista[0].id).to.eql(Number(pm.collectionVariables.get(\"tutoriaDesdeAlerta\")));",
+                  "  pm.expect(lista[1].id).to.eql(Number(pm.collectionVariables.get(\"tutoriaDirecta\")));",
+                  "});",
+                  "pm.test(\"Fechas de solicitud en orden descendente\", () => {",
+                  "  for (let i = 1; i < lista.length; i++) pm.expect(lista[i - 1].fechaSolicitud >= lista[i].fechaSolicitud).to.eql(true);",
+                  "});",
+                  "pm.test(\"Las precargadas van al final: CONFIRMADA (materia 7) y REALIZADA (materia 11)\", () => {",
+                  "  const n = lista.length;",
+                  "  pm.expect(lista[n - 2].estado).to.eql(\"CONFIRMADA\");",
+                  "  pm.expect(lista[n - 2].materiaId).to.eql(7);",
+                  "  pm.expect(lista[n - 1].estado).to.eql(\"REALIZADA\");",
+                  "  pm.expect(lista[n - 1].materiaId).to.eql(11);",
+                  "});",
+                  "pm.test(\"Cada tutoría trae materia, motivo, estado y fecha (CA-07.2)\", () => {",
+                  "  lista.forEach(t => {",
+                  "    pm.expect(t.materia).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(t.motivo).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect([\"SOLICITADA\", \"CONFIRMADA\", \"CANCELADA\", \"REALIZADA\"]).to.include(t.estado);",
+                  "    pm.expect(t.fechaSolicitud).to.be.a(\"string\");",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CP-62 Filtro SOLICITADA",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tutorias?estado=SOLICITADA",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tutorias"
+              ],
+              "query": [
+                {
+                  "key": "estado",
+                  "value": "SOLICITADA"
+                }
+              ]
+            },
+            "description": "CA-07.2."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const lista = pm.response.json();",
+                  "pm.test(\"Solo trae SOLICITADA\", () => lista.forEach(t => pm.expect(t.estado).to.eql(\"SOLICITADA\")));",
+                  "pm.test(\"Incluye las dos de RF-06\", () => pm.expect(lista.length).to.be.at.least(2));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CP-63 Filtro CONFIRMADA",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tutorias?estado=CONFIRMADA",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tutorias"
+              ],
+              "query": [
+                {
+                  "key": "estado",
+                  "value": "CONFIRMADA"
+                }
+              ]
+            },
+            "description": "CA-07.2. La precargada de la materia 7."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const lista = pm.response.json();",
+                  "pm.test(\"Una sola, CONFIRMADA, de Química General\", () => {",
+                  "  pm.expect(lista.length).to.eql(1);",
+                  "  pm.expect(lista[0].estado).to.eql(\"CONFIRMADA\");",
+                  "  pm.expect(lista[0].materia).to.eql(\"Química General\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CP-64 Filtro REALIZADA",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tutorias?estado=REALIZADA",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tutorias"
+              ],
+              "query": [
+                {
+                  "key": "estado",
+                  "value": "REALIZADA"
+                }
+              ]
+            },
+            "description": "CA-07.2. La precargada de la materia 11."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const lista = pm.response.json();",
+                  "pm.test(\"Una sola, REALIZADA, de Ecuaciones Diferenciales\", () => {",
+                  "  pm.expect(lista.length).to.eql(1);",
+                  "  pm.expect(lista[0].estado).to.eql(\"REALIZADA\");",
+                  "  pm.expect(lista[0].materia).to.eql(\"Ecuaciones Diferenciales\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CP-65 Filtro sin resultados (CANCELADA)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tutorias?estado=CANCELADA",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tutorias"
+              ],
+              "query": [
+                {
+                  "key": "estado",
+                  "value": "CANCELADA"
+                }
+              ]
+            },
+            "description": "CA-07.4. Sin resultados responde una lista vacía, no un error."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const lista = pm.response.json();",
+                  "pm.test(\"Lista vacía\", () => pm.expect(lista).to.eql([]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CP-66 Solo las tutorías del estudiante",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tutorias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tutorias"
+              ]
+            },
+            "description": "CA-07.3, RN-04, RNF-02. Todas las tutorías son de materias del estudiante de prueba."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const lista = pm.response.json();",
+                  "pm.sendRequest(pm.variables.get(\"baseUrl\") + \"/api/materias\", (err, res) => {",
+                  "  const propias = res.json().map(m => m.id);",
+                  "  pm.test(\"Cada tutoría es de una materia del estudiante\", () =>",
+                  "    lista.forEach(t => pm.expect(propias).to.include(t.materiaId)));",
                   "});"
                 ]
               }
