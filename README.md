@@ -86,7 +86,7 @@ Con los tres cortes completos: nota final de 3.0 o más es Despejado; menos, Tor
 
 | Documento | Dónde |
 |---|---|
-| Guía de uso para el siguiente equipo | [`docs/guia-uso.md`](docs/guia-uso.md) |
+| Guía de uso para el siguiente equipo | [`docs/guia-de-uso.md`](docs/guia-de-uso.md) |
 | Arquitectura (C4 niveles 1 y 2) | [`docs/arquitectura/c4.md`](docs/arquitectura/c4.md) |
 | Decisiones de arquitectura (ADR) | [`docs/adr/`](docs/adr/README.md) |
 | Contrato de la API (OpenAPI 1.0.0) | [`src/main/resources/openapi.yaml`](src/main/resources/openapi.yaml) |

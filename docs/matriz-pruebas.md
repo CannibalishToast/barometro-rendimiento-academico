@@ -159,6 +159,31 @@ CP-D1 y CP-D2 se activaron con el contrato de RF-04 y ahora son CP-15 y CP-16. C
 
 Los casos de RF-01 a RF-08 están en la colección de Postman `docs/pruebas/barometro-matriz.postman_collection.json`. Se corre en orden (RF-01 a RF-08) con el servicio recién iniciado, porque usa los datos de prueba de SCRUM-38 y SCRUM-65 (materias 1 a 16). RF-03 va antes de RF-04 porque CP-18 completa la materia 2, que CP-43 necesita incompleta. Los mensajes de CP-08 salen de `openapi.yaml`, y los de CP-21 a CP-23 de las validaciones de Backend (SCRUM-41). RF-06 usa la alerta que crea RF-05, y RF-07 usa las tutorías que crea RF-06. RF-08 usa la materia que crea CP-50 (RF-05).
 
+## Regresión antes del release v1.0.0 (SCRUM-94)
+
+Ejecutada sobre `develop` antes de pasarlo a `main`, con la API recién iniciada y los datos de prueba habilitados.
+
+| Dato | Resultado |
+|---|---|
+| Fecha | 08/12/2026, 11:16 p. m. (mvnw test) y 11:29 p. m. (Postman) |
+| Rama y commit | `develop` @ `71dc664` (Merge pull request #40, SCRUM-106) |
+| `.\mvnw.cmd test` | 143 pruebas, 0 fallos, BUILD SUCCESS |
+| Colección de Postman completa (RF-01 a RF-08) | 71 requests, 279/279 verificaciones, 0 fallos |
+| Resultado | Aprobada: develop listo para pasar a main en el release v1.0.0 del 09/12/2026 |
+
+| Carpeta | Casos | Resultado |
+|---|---|---|
+| RF-01 Materias | CP-12 a CP-14, CP-21 a CP-24 | [OK] |
+| RF-02 Notas | CP-01 a CP-11, CP-25 a CP-30 | [OK] |
+| RF-03 Riesgo | CP-31 a CP-45 | [OK] |
+| RF-04 Estado | CP-15 a CP-20 | [OK] |
+| RF-05 Alertas | CP-46 a CP-53 | [OK] |
+| RF-06 Tutorías | CP-54 a CP-60 | [OK] |
+| RF-07 Historial | CP-61 a CP-66 | [OK] |
+| RF-08 Evolución | CP-67 a CP-72 | [OK] |
+
+Evidencia (capturas de `mvnw test` y del Runner): comentario de SCRUM-94 en Jira.
+
 ## Decisiones cerradas
 
 - La descripción de la nota es obligatoria: si falta, 400 "Falta la descripción de la nota." (validación de Backend, SCRUM-43).
