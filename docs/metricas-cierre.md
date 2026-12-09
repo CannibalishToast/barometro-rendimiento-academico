@@ -14,7 +14,7 @@ Fuentes: Jira (proyecto SCRUM, ítems SCRUM-5 a SCRUM-87), GitHub (`CannibalishT
 | CA verificados / total | **44 / 44** con evidencia; 41 con un caso propio en la matriz (ver detalle) |
 | Casos de prueba | **72** ejecutables y 2 diferidos en la matriz (CP) y **143** pruebas automatizadas en verde |
 | Sprints ejecutados | **3** de desarrollo + 1 de cierre (ver detalle) |
-| PR fusionados | **33**: 28 en `develop` y 5 en `main` |
+| PR fusionados | **42**: 36 en `develop` y 6 en `main` (al 9 de diciembre de 2026) |
 | Comentarios en Jira por rol | Datos y Calidad 23 · Producto e Integración 14 · Backend 5 (total 42) |
 
 ## Ítems P0
@@ -56,11 +56,11 @@ Acción sugerida: etiquetar esos casos con CA-04.6, CA-04.7 y CA-08.5 en la matr
 
 ## Pull requests
 
-33 PR fusionados (de 34 cerrados):
+42 PR fusionados (de 44 cerrados), contados el 9 de diciembre de 2026, después de la release:
 
-- **`develop`: 28.** Uno por subtarea, con el ID de Jira en la rama.
-- **`main`: 5.** Dos vienen de `develop` (#16 y #17); tres se unieron directamente desde una rama feature (#3, #26 y #33), lo que se salta la política de ramas.
-- Por autor: Datos y Calidad 16, Backend 15 y Producto e Integración 2 (el PO revisa y une los PR de los demás).
+- **`develop`: 36.** Uno por subtarea, con el ID de Jira en la rama.
+- **`main`: 6.** Tres vienen de `develop` (#16, #17 y #41, la release v1.0.0); tres se unieron directamente desde una rama feature (#3, #26 y #33), lo que se salta la política de ramas.
+- Por autor: Datos y Calidad 18, Backend 16 y Producto e Integración 8 (el PO revisa y une los PR de los demás; sus 8 son la documentación de cierre y la release).
 
 ## Dailies
 
