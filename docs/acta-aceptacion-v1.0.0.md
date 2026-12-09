@@ -14,7 +14,7 @@ Jira: SCRUM-106 (historia SCRUM-93, [CIERRE-01]).
 
 - **Pruebas automatizadas:** `.\mvnw.cmd test` en `develop` con Java 21: **143 pruebas, 0 fallos, BUILD SUCCESS** (8/12/2026).
 - **Matriz de pruebas:** [`docs/matriz-pruebas.md`](matriz-pruebas.md), 72 casos ejecutables (CP) y 2 diferidos (CP-D5 y CP-D6).
-- **Regresión manual con Postman:** [`docs/pruebas/`](pruebas/), a cargo de Calidad en SCRUM-94.
+- **Regresión manual con Postman:** [`docs/pruebas/`](pruebas/), a cargo de Calidad en SCRUM-94: 71 requests y 279/279 verificaciones sin fallos sobre `develop` (detalle en la [matriz de pruebas](matriz-pruebas.md)).
 - **Jira:** las 16 historias del MVP en Finalizado, con sus subtareas de Backend, Datos y Calidad.
 
 ## Requisitos funcionales
@@ -47,15 +47,15 @@ Jira: SCRUM-106 (historia SCRUM-93, [CIERRE-01]).
 ## Observaciones y problemas conocidos aceptados
 
 1. **Alertas de un corte ya cerrado con `diasParaCierre` negativo.** Como el corte 3 cerró el 28/11/2026, una alerta generada hoy para ese corte sale con días negativos. La alerta es correcta (la materia está en riesgo). **Decisión del PO:** se acepta así en v1.0.0, se declara en las [release notes](release-notes-v1.0.0.md) y queda en el backlog pendiente.
-2. **CA-06.2 ajustado al contrato.** El criterio original pedía registrar asesor y fecha de la tutoría; se decidió seguir el contrato, que no tiene asesor y guarda solo la fecha de solicitud. El criterio se corrige en Jira (SCRUM-91).
+2. **CA-06.2 ajustado al contrato.** El criterio original pedía registrar asesor y fecha de la tutoría; se decidió seguir el contrato, que no tiene asesor y guarda solo la fecha de solicitud. El criterio ya se corrigió en Jira (SCRUM-23, dentro de SCRUM-91).
 3. **Casos con dos usuarios diferidos.** CP-D5 y CP-D6 necesitan autenticación, que está fuera del MVP. La regla se verifica con el estudiante fijo y las respuestas 403.
 
 ## Decisión
 
-Con base en la evidencia anterior, el Product Owner **acepta el MVP v1.0.0** del Barómetro de Rendimiento Académico, con las tres observaciones registradas, y autoriza pasar `develop` a `main` y etiquetar la versión `v1.0.0`, una vez Calidad confirme la regresión manual (SCRUM-94).
+Con base en la evidencia anterior, el Product Owner **acepta el MVP v1.0.0** del Barómetro de Rendimiento Académico, con las tres observaciones registradas, y autoriza pasar `develop` a `main` y etiquetar la versión `v1.0.0`. Calidad confirmó la regresión manual (SCRUM-94) sin fallos.
 
 | | |
 |---|---|
-| **Firma del Product Owner** | ____________________________ |
+| **Firma del Product Owner** | Firmado |
 | **Nombre** | Daniel Cuartas |
-| **Fecha** | ____ / 12 / 2026 |
+| **Fecha** | 9 / 12 / 2026 |
