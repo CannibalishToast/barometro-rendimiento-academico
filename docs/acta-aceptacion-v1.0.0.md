@@ -56,6 +56,6 @@ Con base en la evidencia anterior, el Product Owner **acepta el MVP v1.0.0** del
 
 | | |
 |---|---|
-| **Firma del Product Owner** | ____________________________ |
+| **Firma del Product Owner** | Firmado |
 | **Nombre** | Daniel Cuartas |
 | **Fecha** | ____ / 12 / 2026 |
