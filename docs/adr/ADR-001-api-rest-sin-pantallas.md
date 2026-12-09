@@ -17,6 +17,6 @@ El MVP es una **API REST** (JSON sobre HTTP), sin interfaz gráfica. Se usa y se
 
 ## Consecuencias
 
-- Todo el esfuerzo fue a las reglas de negocio y a su verificación (74 casos en la matriz y 143 pruebas automatizadas).
+- Todo el esfuerzo fue a las reglas de negocio y a su verificación (72 casos ejecutables en la matriz y 143 pruebas automatizadas).
 - Cualquier pantalla futura puede construirse sobre el mismo contrato sin tocar el backend.
 - Para el estudiante, hoy el producto no es usable sin una herramienta como Postman. Las pantallas quedan en el backlog pendiente.
