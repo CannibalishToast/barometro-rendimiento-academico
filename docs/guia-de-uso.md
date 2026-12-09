@@ -123,7 +123,7 @@ Todo se cambia en `src/main/resources/application.properties` o al arrancar, sin
 | Almacenamiento | En memoria (repositorios con colecciones Java). Se borra al reiniciar | Para persistir hay que cambiar los repositorios de `repository/` (la idea acordada es Spring Data JPA con PostgreSQL) |
 | Estudiante | No hay inicio de sesión: todo es del estudiante fijo con id 1 (`DatosDePrueba.ESTUDIANTE_PRUEBA_ID`) | Llega con la autenticación (RN-04, casos diferidos CP-D5 y CP-D6) |
 | Datos de prueba | Se cargan al arrancar | Apagarlos: `barometro.datos-prueba.habilitados=false` |
-| Cierre de los cortes | 5/09/2026, 17/10/2026 y 28/11/2026 (semestre de prueba). Con esas fechas, las alertas de hoy salen con días negativos | `barometro.calendario.cierre-corte-1`, `-2` y `-3` (formato AAAA-MM-DD) |
+| Cierre de los cortes | 5/09/2026, 17/10/2026 y 28/11/2026 (semestre de prueba). Con esas fechas, las alertas de un corte ya cerrado salen con días negativos (decisión del PO para la v1.0.0: se deja así; ver release notes) | `barometro.calendario.cierre-corte-1`, `-2` y `-3` (formato AAAA-MM-DD) |
 | Puerto | 8080 | `server.port` |
 
 Para cambiar una propiedad solo en una ejecución, sin editar el archivo:
@@ -146,17 +146,32 @@ El detalle, con los casos especiales, está en `docs/modelo-datos.md` y en el do
 
 ## 10. Dónde está cada documento
 
+### En el repositorio
+
 | Documento | Dónde |
 |---|---|
 | Contrato de la API (OpenAPI) | `src/main/resources/openapi.yaml` |
 | Modelo de datos, diagrama y regla de riesgo | `docs/modelo-datos.md` y `docs/modelo-datos.png` |
-| Matriz de pruebas (casos, CA y resultados) | `docs/matriz-pruebas.md` |
+| Matriz de pruebas (casos, CA y regresión del release) | `docs/matriz-pruebas.md` |
 | Colección de Postman | `docs/pruebas/barometro-matriz.postman_collection.json` |
 | Arquitectura (C4 niveles 1 y 2) | `docs/arquitectura/c4.md` |
+| Decisiones de arquitectura (ADR-001 a ADR-009) | `docs/adr/` (índice en `docs/adr/README.md`) |
+| Release notes de la v1.0.0 | `docs/release-notes-v1.0.0.md` |
+| Acta de aceptación de la v1.0.0 | `docs/acta-aceptacion-v1.0.0.md` |
 | Métricas de cierre | `docs/metricas-cierre.md` |
 | Esta guía | `docs/guia-de-uso.md` |
-| Requisitos, sprints, criterios de aceptación y evidencias | Jira, proyecto SCRUM |
-| Definición de umbrales, video, diapositivas, release notes y postmortem | Carpeta compartida del equipo |
+
+### Enlaces
+
+| Recurso | Enlace |
+|---|---|
+| Repositorio | https://github.com/CannibalishToast/barometro-rendimiento-academico |
+| Release v1.0.0 (etiqueta y GitHub Release) | https://github.com/CannibalishToast/barometro-rendimiento-academico/releases/tag/v1.0.0 |
+| Jira (requisitos, sprints, CA y evidencias) | https://desarrollo-proyectos-software.atlassian.net/jira/software/projects/SCRUM/boards/1 |
+
+### En la carpeta compartida del equipo
+
+Documento de definición de umbrales (fórmula de riesgo), guía de sustentación final, video de la demo, diapositivas, postmortem y una copia de esta guía.
 
 Organización del código (`src/main/java/co/edu/autonoma/barometro/`):
 
