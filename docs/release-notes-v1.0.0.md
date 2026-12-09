@@ -37,7 +37,7 @@ Jira: SCRUM-99 (historia SCRUM-93, [CIERRE-01]).
 - **RNF-03** No se calcula riesgo si faltan datos.
 - **RNF-04** Las validaciones críticas se hacen en el backend.
 
-**Calidad:** 143 pruebas automatizadas en verde y 74 casos en la [matriz de pruebas](matriz-pruebas.md), con su [colección de Postman](pruebas/).
+**Calidad:** 143 pruebas automatizadas en verde y 72 casos ejecutables (más 2 diferidos) en la [matriz de pruebas](matriz-pruebas.md), con su [colección de Postman](pruebas/).
 
 **Contrato:** `openapi.yaml` pasa de 0.3.0 a **1.0.0**. Respecto a 0.3.0 documenta las respuestas 400 por parámetros inválidos, el formato de las horas y que `diasParaCierre` puede ser negativo. No cambia ninguna ruta ni campo.
 
