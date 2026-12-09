@@ -1,11 +1,11 @@
 openapi: 3.0.3
 info:
   title: Alerta Temprana de Rendimiento Académico – API
-  version: 0.3.0
+  version: 1.0.0
   description: >
-    Contrato REST de EQUIPO-5. Sprint 1 y 2: RF-01, RF-02 y RF-04 (SCRUM-7, SCRUM-14).
-    Sprint 3 (SCRUM-62): RF-03 riesgo, RF-05 alertas y pronóstico, RN-02 tutoría desde la
-    alerta, RF-06 y RF-07 tutorías y RF-08 evolución del promedio. Sin autenticación todavía:
+    Contrato REST de EQUIPO-5, versión 1.0.0 del MVP (SCRUM-95). Sprint 1 y 2: RF-01, RF-02
+    y RF-04 (SCRUM-7, SCRUM-14). Sprint 3 (SCRUM-62): RF-03 riesgo, RF-05 alertas y pronóstico,
+    RN-02 tutoría desde la alerta, RF-06 y RF-07 tutorías y RF-08 evolución del promedio. Sin autenticación todavía:
     se usa un estudiante de prueba fijo y los datos van en memoria. Las reglas de cálculo
     siguen el Reglamento General Estudiantil de la UAM (Acuerdo 001 de 2026, arts. 37, 39 y 42)
     y el documento de la fórmula de riesgo.
@@ -114,6 +114,7 @@ paths:
               schema:
                 type: array
                 items: { $ref: '#/components/schemas/NotasPorCorte' }
+        '400': { $ref: '#/components/responses/ValorInvalido' }
         '403': { $ref: '#/components/responses/SinPermiso' }
         '404': { $ref: '#/components/responses/MateriaNoExiste' }
 
@@ -159,6 +160,7 @@ paths:
                     faltantes: []
                     mensaje: La información de la materia está completa.
                     aviso: Este sistema no es la fuente oficial de notas. Verifica en intraUAM.
+        '400': { $ref: '#/components/responses/ValorInvalido' }
         '403': { $ref: '#/components/responses/SinPermiso' }
         '404': { $ref: '#/components/responses/MateriaNoExiste' }
 
@@ -178,6 +180,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/EvolucionPromedio' }
+        '400': { $ref: '#/components/responses/ValorInvalido' }
         '403': { $ref: '#/components/responses/SinPermiso' }
         '404': { $ref: '#/components/responses/MateriaNoExiste' }
 
@@ -260,6 +263,12 @@ paths:
               schema:
                 type: array
                 items: { $ref: '#/components/schemas/Tutoria' }
+        '400':
+          description: El estado no es uno de los permitidos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { error: "El valor de 'estado' no es válido." }
 
 components:
   parameters:
@@ -270,6 +279,12 @@ components:
       schema: { type: integer, format: int64 }
 
   responses:
+    ValorInvalido:
+      description: Un parámetro de la ruta o de la consulta no tiene un valor válido
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: "El valor de 'materiaId' no es válido." }
     MateriaNoExiste:
       description: La materia no existe
       content:
@@ -294,8 +309,8 @@ components:
           type: array
           minItems: 1
           items: { type: string, enum: [LUNES, MARTES, MIERCOLES, JUEVES, VIERNES, SABADO] }
-        horaInicio: { type: string, example: '08:00' }
-        horaFin: { type: string, example: '10:00' }
+        horaInicio: { type: string, example: '08:00', description: Se recibe como HH:mm y se devuelve como HH:mm:ss }
+        horaFin: { type: string, example: '10:00', description: Se recibe como HH:mm y se devuelve como HH:mm:ss }
 
     MateriaEntrada:
       type: object
@@ -398,6 +413,7 @@ components:
           description: >
             Días que faltan para el cierre del corte. La alerta busca salir con 14 o más
             (CA-05.3); si sale con menos, igual se genera y muestra los días que quedan.
+            Si la fecha de cierre ya pasó, el valor es negativo.
         mensaje: { type: string }
         tutoria: { $ref: '#/components/schemas/OpcionTutoria' }
         aviso: { type: string, description: Aviso de fuente no oficial (CA-05.6) }
