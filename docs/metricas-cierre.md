@@ -12,7 +12,7 @@ Fuentes: Jira (proyecto SCRUM, ítems SCRUM-5 a SCRUM-87), GitHub (`CannibalishT
 | Historias Hechas / planeadas | **16 / 16** (8 RF, 4 RN y 4 RNF) |
 | Ítems de Jira en Finalizado | **83 / 83** (5 épicas, 16 historias, 13 tareas y 49 subtareas) |
 | CA verificados / total | **44 / 44** con evidencia; 41 con un caso propio en la matriz (ver detalle) |
-| Casos de prueba | **74** en la matriz (CP) y **143** pruebas automatizadas en verde |
+| Casos de prueba | **72** ejecutables y 2 diferidos en la matriz (CP) y **143** pruebas automatizadas en verde |
 | Sprints ejecutados | **3** de desarrollo + 1 de cierre (ver detalle) |
 | PR fusionados | **33**: 28 en `develop` y 5 en `main` |
 | Comentarios en Jira por rol | Datos y Calidad 23 · Producto e Integración 14 · Backend 5 (total 42) |
